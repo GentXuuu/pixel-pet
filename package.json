@@ -1,0 +1,12 @@
+{
+  "name": "pixel-pet-electron",
+  "version": "1.0.0",
+  "description": "像素桌宠打卡器 - Electron 版",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}

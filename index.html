@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Pet</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="petArea">
+  <div class="canvas-wrap">
+    <canvas id="petCanvas"></canvas>
+    <img id="petImg" alt="">
+  </div>
+</div>
+
+<div id="panel" class="pixel-box">
+  <div class="panel-tabs">
+    <button class="panel-tab active" data-tab="tasks">📋任务</button>
+    <button class="panel-tab" data-tab="settings">⚙️设置</button>
+  </div>
+
+  <div id="tab-tasks" class="tab-content">
+    <div id="taskList"></div>
+    <div class="progress-summary" id="progressSummary"></div>
+  </div>
+
+  <div id="tab-settings" class="tab-content" style="display:none">
+    <div id="settingsBody"></div>
+  </div>
+</div>
+
+<input type="file" id="photoInput" accept="image/*" style="display:none">
+
+<script src="renderer.js"></script>
+</body>
+</html>

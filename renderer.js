@@ -3,8 +3,8 @@
 // ============================================================================
 
 // ── Constants ──────────────────────────────────────────────────────────────
-const GRID = 30;
-const SCALE = 5;
+const GRID = 48;
+const SCALE = 4;
 const BG_TOLERANCE = 40;
 const DEFAULT_HABITS = [
   '在 Zotero 中精读并归档一篇文献',
@@ -21,6 +21,7 @@ const MASTERY_COUNT = 21;
 let state = null;
 let isExpanded = false;
 let remindedSlots = {};
+let lastNotifiedDate = '';
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 function todayStr() {
@@ -496,31 +497,73 @@ async function collapsePanel() {
 //  REMINDER SYSTEM
 // ============================================================================
 function showReminder(taskText) {
-  const existing = document.querySelector('.speech-bubble');
-  if (existing) existing.remove();
-  const bubble = document.createElement('div');
-  bubble.className = 'speech-bubble pixel-box';
-  bubble.innerHTML = '⏰ 到点啦！<br>当前任务：<br><b>' + taskText + '</b>';
-  document.getElementById('petArea').appendChild(bubble);
-  setTimeout(() => { if (bubble.parentNode) bubble.remove(); }, 5000);
+  new window.Notification('⏰ 桌宠提醒', {
+    body: '时间到啦！当前任务：' + taskText,
+  });
 }
 
 function checkReminders() {
-  const currentMin = nowMinutes();
   const date = todayStr();
+  if (date !== lastNotifiedDate) {
+    remindedSlots = {};
+    lastNotifiedDate = date;
+  }
+
+  const currentMin = nowMinutes();
   const times = getCustomTimes();
   const tasks = state.dailyTasks[date];
 
   times.forEach((timeStr, i) => {
     const timeMin = parseTime(timeStr);
-    if (currentMin < timeMin || currentMin > timeMin + 1) return;
-    const key = date + '_' + i;
+    if (currentMin !== timeMin) return;
+    const key = date + '_' + timeStr;
     if (remindedSlots[key]) return;
     remindedSlots[key] = true;
     const taskText = tasks && tasks[i] ? tasks[i].text : '该打卡啦！';
     showReminder(taskText);
   });
 }
+
+// ── Debug: test reminder — bypasses ALL dedup logic ─────────────────────
+function testAtTime(timeString) {
+  var timeMin = parseTime(timeString);
+  var date = todayStr();
+  var times = getCustomTimes();
+  var tasks = state.dailyTasks[date];
+
+  console.log('=== testAtTime("' + timeString + '") [无敌模式] ===');
+  console.log('Target minutes:', timeMin);
+  console.log('Today:', date);
+  console.log('Configured times:', times.join(', '));
+  console.log('Tasks today:', tasks ? tasks.map(function(t) { return t.text; }).join(' | ') : '(none)');
+  console.log('Current remindedSlots:', JSON.stringify(remindedSlots));
+
+  var fired = 0;
+  times.forEach(function(timeStr, i) {
+    if (parseTime(timeStr) === timeMin) {
+      fired++;
+      var taskText = tasks && tasks[i] ? tasks[i].text : '该打卡啦！';
+      console.log('✅ MATCH slot ' + i + ' (' + timeStr + '): ' + taskText + ' → 强制触发通知');
+      showReminder(taskText);
+    }
+  });
+
+  if (fired === 0) {
+    console.log('❌ 未配置此时间点，当前时间点列表: ' + times.join(', '));
+  } else {
+    console.log('已触发 ' + fired + ' 条通知（已跳过所有防重复拦截）');
+  }
+  console.log('===============================');
+}
+window.testAtTime = testAtTime;
+
+// ── Debug: clear ALL reminder records ───────────────────────────────────
+function clearRecords() {
+  remindedSlots = {};
+  lastNotifiedDate = '';
+  console.log('✅ 已清空所有提醒记录 (remindedSlots + lastNotifiedDate)');
+}
+window.clearRecords = clearRecords;
 
 // ============================================================================
 //  TOAST

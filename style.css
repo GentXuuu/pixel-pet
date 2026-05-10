@@ -58,7 +58,11 @@ html, body {
 .canvas-wrap canvas,
 .canvas-wrap img {
   display: block;
-  object-fit: cover;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
   -webkit-user-drag: none;
   user-select: none;
 }
@@ -67,7 +71,7 @@ html, body {
 #panel {
   display: none;
   position: absolute;
-  top: 8px; left: 180px;
+  top: 80px; left: 180px;
   width: 250px;
   max-height: 440px;
   overflow-y: auto;
@@ -312,33 +316,4 @@ html, body {
 @keyframes toastOut {
   from { opacity: 1; }
   to { opacity: 0; transform: translateX(-50%) translateY(-6px); }
-}
-
-/* ── Speech Bubble (reminder) ── */
-.speech-bubble {
-  position: absolute;
-  left: 50%; bottom: 105%;
-  transform: translateX(-50%);
-  font-size: 8px; line-height: 1.6;
-  text-align: center; padding: 8px 10px;
-  white-space: nowrap; max-width: 280px;
-  z-index: 999; pointer-events: none;
-  animation: bubbleIn .3s ease-out, bubbleOut .3s ease-in 4.5s forwards;
-}
-.speech-bubble b { color: #FFD93D; }
-.speech-bubble::after {
-  content: '';
-  position: absolute;
-  top: 100%; left: 50%;
-  transform: translateX(-50%);
-  border: 6px solid transparent;
-  border-top: 6px solid #7b5ea7;
-}
-@keyframes bubbleIn {
-  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0); }
-}
-@keyframes bubbleOut {
-  from { opacity: 1; }
-  to { opacity: 0; transform: translateX(-50%) translateY(-4px); }
 }
